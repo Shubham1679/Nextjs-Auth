@@ -1,0 +1,34 @@
+import { NextResponse, NextRequest } from "next/server";
+
+// This function can be marked `async` if using `await` inside
+
+export function middleware(request: NextRequest) {
+  //   return NextResponse.redirect(new URL("/home", request.url));
+
+  const path = request.nextUrl.pathname;
+
+  const isPublicPath = path === "/login" || path === "/signup";
+
+  const token = request.cookies.get("token")?.value || "";
+
+  if (isPublicPath && token) {
+    return NextResponse.redirect(new URL("/", request.nextUrl));
+  }
+
+  if (!isPublicPath && !token) {
+    return NextResponse.redirect(new URL("/login", request.nextUrl));
+  }
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/", "/profile", "/profile/:path", "/login", "/signup"],
+  //   matcher: ["/((?!login|signup).*)"],
+  //   matcher: [
+  //     // Match all routes except:
+  //     // - login, signup (public pages)
+  //     // - _next (static files)
+  //     // - favicon.ico
+  //     "/((?!login|signup|_next/static|_next/image|favicon.ico).*)",
+  //   ],
+};
